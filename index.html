@@ -1,0 +1,1268 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<html lang='zh-CN'>
+<head>
+<meta charset='utf-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1, viewport-fit=cover'>
+<meta name='theme-color' content='#0b1020'>
+<title>拼写练习 · 自备 Anki 卡组</title>
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #080d19;
+  --bg2: #0d1424;
+  --panel: #121b2e;
+  --panel2: #18243b;
+  --text: #eef4ff;
+  --muted: #9aa9c7;
+  --accent: #6ea8fe;
+  --accent-2: #a78bfa;
+  --good: #34d399;
+  --bad: #fb7185;
+  --border: #2a3a58;
+  --shadow: 0 18px 50px rgba(0,0,0,.35);
+  --radius: 18px;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; }
+body {
+  background:
+    radial-gradient(1100px 600px at 80% -10%, rgba(110,168,254,.16), transparent 60%),
+    radial-gradient(900px 500px at -10% 20%, rgba(167,139,250,.12), transparent 55%),
+    var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans SC', 'Noto Sans KR', 'Noto Sans JP', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+#app { width: 100%; max-width: 780px; margin: 0 auto; padding: 14px 12px 40px; }
+button, input { font: inherit; }
+button { cursor: pointer; }
+.hidden { display: none !important; }
+.topbar { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+.brand { display: flex; gap: 10px; align-items: center; min-width: 0; }
+.logo { width: 42px; height: 42px; border-radius: 14px; display: grid; place-items: center; background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #07101f; font-weight: 800; font-size: 1.2rem; box-shadow: 0 8px 24px rgba(110,168,254,.35); }
+h1 { font-size: 1.1rem; margin: 0; }
+#sourceLine { margin: 2px 0 0; color: var(--muted); font-size: .78rem; max-width: 300px; }
+.top-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+.chip { border: 1px solid var(--border); background: rgba(18,27,46,.8); color: var(--text); border-radius: 999px; padding: 8px 11px; font-size: .78rem; min-height: 36px; }
+.chip[aria-pressed='true'] { border-color: rgba(110,168,254,.65); color: #cfe2ff; }
+.deck-tabs { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 10px; scrollbar-width: none; }
+.deck-tabs::-webkit-scrollbar { display: none; }
+.deck-tab { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--border); background: var(--panel); color: var(--muted); border-radius: 999px; padding: 9px 12px; font-size: .85rem; min-height: 42px; }
+.deck-tab span { font-size: .72rem; opacity: .75; }
+.deck-tab.active { color: #07101f; background: linear-gradient(135deg, var(--accent), var(--accent-2)); border-color: transparent; font-weight: 700; }
+.deck-tab.missing { opacity: .55; }
+.stats-bar { margin-bottom: 12px; background: rgba(18,27,46,.75); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px; }
+.stats-grid { display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap: 6px; margin-bottom: 10px; }
+.stat { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.stat span { color: var(--muted); font-size: .68rem; }
+.stat strong { font-size: .95rem; overflow: hidden; text-overflow: ellipsis; }
+.progress { height: 9px; background: #0b1220; border-radius: 999px; overflow: hidden; border: 1px solid #1b2942; }
+.progress-fill { height: 100%; width: 0; background: linear-gradient(90deg, var(--accent), var(--accent-2)); border-radius: 999px; transition: width .25s ease; }
+.card { background: linear-gradient(180deg, rgba(24,36,59,.96), rgba(18,27,46,.96)); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow); }
+.eyebrow { color: var(--accent); font-size: .74rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 6px; }
+.card h2 { margin: 0 0 8px; font-size: 1.35rem; }
+.card h3 { margin: 18px 0 8px; font-size: 1rem; }
+p { line-height: 1.65; }
+.muted { color: var(--muted); }
+.small { font-size: .78rem; }
+code { background: #0b1220; border: 1px solid #1b2942; border-radius: 6px; padding: 1px 5px; font-size: .85em; color: #cfe2ff; }
+.setup-actions, .result-actions, .modal-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.btn { border: 1px solid var(--border); background: var(--panel2); color: var(--text); border-radius: 12px; padding: 11px 14px; min-height: 44px; font-weight: 650; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.btn.primary { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #07101f; border-color: transparent; }
+.btn.ghost { background: rgba(18,27,46,.55); }
+.btn.danger { background: rgba(251,113,133,.12); border-color: rgba(251,113,133,.45); color: #ffd1da; }
+.btn.big { width: 100%; min-height: 52px; font-size: 1.02rem; margin-top: 14px; }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.file-label { position: relative; overflow: hidden; cursor: pointer; }
+.start-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; padding: 12px; background: rgba(8,13,25,.45); border: 1px solid var(--border); border-radius: 12px; }
+.start-row input { width: 120px; text-align: center; }
+input[type=number], .answer-input { background: #0b1220; border: 1px solid var(--border); color: var(--text); border-radius: 12px; padding: 12px; min-height: 48px; font-size: 1rem; outline: none; }
+input:focus, .answer-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(110,168,254,.16); }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.question-card { position: relative; overflow: hidden; }
+.question-card.is-correct { animation: pop .28s ease; border-color: rgba(52,211,153,.65); }
+.question-card.is-wrong { animation: shake .32s ease; border-color: rgba(251,113,133,.65); }
+@keyframes pop { 0% { transform: scale(.985); } 60% { transform: scale(1.012); } 100% { transform: scale(1); } }
+@keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+.q-meta { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; margin-bottom: 12px; }
+.deck-badge, .pos, .retry-badge { border-radius: 999px; padding: 4px 9px; font-size: .72rem; border: 1px solid var(--border); color: var(--muted); background: rgba(8,13,25,.45); }
+.retry-badge { color: #fde68a; border-color: rgba(253,230,138,.35); }
+.pos { color: #cfe2ff; }
+.meaning { font-size: clamp(1.75rem, 8vw, 3rem); line-height: 1.18; font-weight: 800; letter-spacing: -.02em; word-break: break-word; margin: 8px 0 10px; }
+.phonetic { color: var(--muted); font-size: 1rem; margin-bottom: 10px; }
+.hint-btn { margin: 2px 0 10px; border: 1px dashed rgba(110,168,254,.55); background: rgba(110,168,254,.08); color: #cfe2ff; border-radius: 999px; padding: 8px 12px; min-height: 38px; font-size: .82rem; }
+.hint-revealed { margin: 2px 0 10px; color: #dbeafe; background: rgba(110,168,254,.1); border: 1px solid rgba(110,168,254,.28); border-radius: 10px; padding: 9px 11px; font-size: .9rem; }
+.example, .full-example { margin: 12px 0; padding: 11px 12px; background: rgba(8,13,25,.5); border-left: 3px solid var(--accent); border-radius: 10px; }
+.example p, .full-example p { margin: 4px 0 0; font-size: 1.02rem; line-height: 1.75; word-break: break-word; }
+.label { color: var(--muted); font-size: .72rem; font-weight: 700; letter-spacing: .04em; }
+.example-trans { color: var(--muted); font-size: .9rem; }
+mark { background: rgba(52,211,153,.22); color: #d1fae5; border-radius: 4px; padding: 0 2px; }
+.answer-row { display: flex; gap: 8px; margin-top: 14px; }
+.answer-input { flex: 1; min-width: 0; }
+.feedback { margin-top: 14px; padding: 12px; border-radius: 14px; border: 1px solid var(--border); background: rgba(8,13,25,.45); }
+.feedback.good { border-color: rgba(52,211,153,.5); background: rgba(52,211,153,.08); }
+.feedback.bad { border-color: rgba(251,113,133,.5); background: rgba(251,113,133,.08); }
+.feedback-title { font-weight: 800; font-size: 1.05rem; margin-bottom: 8px; }
+.feedback.good .feedback-title { color: var(--good); }
+.feedback.bad .feedback-title { color: var(--bad); }
+.your-answer, .correct-answer { margin: 6px 0; line-height: 1.6; word-break: break-word; }
+.your-answer span { color: #ffd1da; }
+.correct-answer strong { color: #d1fae5; }
+.feedback .btn { margin-top: 10px; width: 100%; }
+.result-hero { text-align: center; padding: 12px 0 4px; }
+.big-num { font-size: clamp(3rem, 16vw, 5rem); font-weight: 850; line-height: 1; background: linear-gradient(135deg, var(--accent), var(--accent-2)); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
+.result-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; margin: 14px 0; }
+.result-grid > div { background: rgba(8,13,25,.45); border: 1px solid var(--border); border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 3px; }
+.result-grid span { color: var(--muted); font-size: .72rem; }
+.result-grid strong { font-size: 1.05rem; }
+.wrong-list, .history-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
+.wrong-item, .history-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 10px; background: rgba(8,13,25,.42); border: 1px solid var(--border); border-radius: 12px; }
+.wrong-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.wrong-main strong { font-size: 1rem; word-break: break-word; }
+.wrong-main .muted { font-size: .82rem; word-break: break-word; }
+.badge { border-radius: 999px; padding: 4px 8px; font-size: .7rem; white-space: nowrap; border: 1px solid var(--border); }
+.badge.bad { color: #ffd1da; border-color: rgba(251,113,133,.4); background: rgba(251,113,133,.1); }
+.badge.ok { color: #d1fae5; border-color: rgba(52,211,153,.4); background: rgba(52,211,153,.1); }
+.date { color: var(--muted); font-size: .68rem; white-space: nowrap; }
+.history-item { align-items: flex-start; flex-direction: column; }
+.history-item > div:first-child { display: flex; align-items: baseline; gap: 8px; }
+.history-meta { display: flex; gap: 10px; flex-wrap: wrap; color: var(--muted); font-size: .75rem; }
+.modal { position: fixed; inset: 0; background: rgba(2,6,14,.72); backdrop-filter: blur(6px); display: flex; align-items: flex-end; justify-content: center; padding: 12px; z-index: 50; }
+.modal-panel { width: 100%; max-width: 700px; max-height: 86vh; overflow: auto; background: linear-gradient(180deg, #18243b, #121b2e); border: 1px solid var(--border); border-radius: 20px; box-shadow: var(--shadow); padding: 16px; }
+.modal-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+.modal-head h2 { margin: 0; font-size: 1.15rem; }
+.icon-btn { width: 40px; height: 40px; border-radius: 999px; border: 1px solid var(--border); background: rgba(8,13,25,.5); color: var(--text); font-size: 1rem; }
+.modal-body { padding-bottom: 4px; }
+.toast { position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: #1b2942; color: #eef4ff; border: 1px solid var(--border); border-radius: 999px; padding: 10px 16px; font-size: .86rem; box-shadow: var(--shadow); z-index: 80; max-width: calc(100vw - 32px); text-align: center; }
+.error-text { color: #ffd1da; background: rgba(251,113,133,.1); border: 1px solid rgba(251,113,133,.3); border-radius: 10px; padding: 9px 11px; font-size: .86rem; margin: 8px 0; }
+.loading-line { color: #cfe2ff; margin: 8px 0; }
+.start-card .muted, .setup-card .muted { margin: 6px 0; }
+@media (max-width: 520px) {
+  .stats-grid { grid-template-columns: repeat(3, minmax(0,1fr)); }
+  .result-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .top-actions { width: 100%; }
+  .top-actions .chip { flex: 1; }
+}
+@media (max-width: 380px) {
+  .answer-row { flex-direction: column; }
+  .answer-row .btn { width: 100%; }
+}
+@media (min-width: 640px) { .modal { align-items: center; } }
+@media (prefers-reduced-motion: reduce) {
+  * { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+</style>
+</head>
+<body>
+<div id='app'>
+  <header class='topbar'>
+    <div class='brand'>
+      <div class='logo'>拼</div>
+      <div>
+        <h1>拼写练习</h1>
+        <p id='sourceLine'>正在加载 cards.json…</p>
+      </div>
+    </div>
+    <div class='top-actions'>
+      <button id='btnPhonetic' class='chip' type='button' aria-pressed='true'>音标 开</button>
+      <button id='btnWrongBook' class='chip' type='button'>错词本</button>
+      <button id='btnHistory' class='chip' type='button'>历史</button>
+    </div>
+  </header>
+  <nav id='deckTabs' class='deck-tabs' aria-label='牌组切换'></nav>
+  <section id='statsBar' class='stats-bar hidden' aria-live='polite'></section>
+  <main id='main'></main>
+</div>
+<div id='modal' class='modal hidden' role='dialog' aria-modal='true' aria-labelledby='modalTitle'>
+  <div class='modal-panel'>
+    <div class='modal-head'>
+      <h2 id='modalTitle'></h2>
+      <button id='modalClose' class='icon-btn' type='button' aria-label='关闭'>✕</button>
+    </div>
+    <div id='modalBody' class='modal-body'></div>
+  </div>
+</div>
+<div id='toast' class='toast hidden' role='status'></div>
+<script>
+(() => {
+'use strict';
+
+const DECK_META = {
+  en: { label: '雅思英语', tab: 'EN 雅思', placeholder: '输入英文单词' },
+  ko: { label: '韩语词汇', tab: 'KO 韩语', placeholder: '输入韩语单词' },
+  ja: { label: '日语 JLPT', tab: 'JA 日语', placeholder: '输入汉字或假名' },
+  ko_sentence: { label: '韩语句子', tab: 'KO 句子', placeholder: '输入完整韩语句子' }
+};
+const DECK_KEYS = ['en', 'ko', 'ja', 'ko_sentence'];
+const STORAGE_KEY = 'spellPractice.v1';
+const BS = String.fromCharCode(92);
+const WS_RE = new RegExp(BS + 's+', 'g');
+const WS_ALL_RE = new RegExp('[' + BS + 's' + String.fromCharCode(0x3000) + ']+', 'g');
+
+const state = {
+  data: null,
+  source: '',
+  loading: false,
+  loadError: '',
+  deckKey: 'en',
+  showPhonetic: true,
+  roundSizeByDeck: {},
+  round: null,
+  view: 'setup',
+  modalOpen: false,
+  composing: false,
+  compositionJustEnded: false,
+  hintRevealed: false,
+  toastTimer: null,
+  storage: { history: {}, wrongBook: {} }
+};
+
+function $(id) {
+  return document.getElementById(id);
+}
+
+function escapeHtml(value) {
+  return String(value == null ? '' : value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/'/g, '&#39;');
+}
+
+function escapeRegExp(value) {
+  const text = String(value == null ? '' : value);
+  const special = '.*+?^${}()|[]' + BS;
+  let out = '';
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    out += special.indexOf(ch) >= 0 ? BS + ch : ch;
+  }
+  return out;
+}
+
+function normalizeForCompare(value, deckKey) {
+  const text = String(value == null ? '' : value).normalize('NFC');
+  if (deckKey === 'en') {
+    return text.trim().toLowerCase().replace(WS_RE, ' ');
+  }
+  const compact = text.replace(WS_ALL_RE, '');
+  return deckKey === 'ko_sentence' ? compact.replace(/[.。]+$/, '') : compact;
+}
+
+function checkAnswer(input, card, deckKey) {
+  const answers = [];
+  if (card.word) answers.push(card.word);
+  if (deckKey === 'ja') {
+    if (Array.isArray(card.alt)) {
+      for (const item of card.alt) {
+        if (item) answers.push(item);
+      }
+    }
+    if (card.hint) answers.push(card.hint);
+  }
+  const user = normalizeForCompare(input, deckKey);
+  if (!user) return false;
+  for (const answer of answers) {
+    if (normalizeForCompare(answer, deckKey) === user) return true;
+  }
+  return false;
+}
+
+function clamp(value, min, max) {
+  return Math.min(Math.max(value, min), max);
+}
+
+function shuffle(items) {
+  const arr = items.slice();
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const temp = arr[i];
+    arr[i] = arr[j];
+    arr[j] = temp;
+  }
+  return arr;
+}
+
+function getDeck(key) {
+  if (!state.data || !state.data.decks) return null;
+  return state.data.decks[key] || null;
+}
+
+function getWrongBook(deckKey) {
+  let book = state.storage.wrongBook[deckKey];
+  if (!book || typeof book !== 'object' || Array.isArray(book)) {
+    book = {};
+    state.storage.wrongBook[deckKey] = book;
+  }
+  return book;
+}
+
+function getHistory(deckKey) {
+  let arr = state.storage.history[deckKey];
+  if (!Array.isArray(arr)) {
+    arr = [];
+    state.storage.history[deckKey] = arr;
+  }
+  return arr;
+}
+
+function loadStorage() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return;
+    const parsed = JSON.parse(raw);
+    if (parsed && typeof parsed === 'object') {
+      if (parsed.history && typeof parsed.history === 'object' && !Array.isArray(parsed.history)) {
+        state.storage.history = parsed.history;
+      }
+      if (parsed.wrongBook && typeof parsed.wrongBook === 'object' && !Array.isArray(parsed.wrongBook)) {
+        state.storage.wrongBook = parsed.wrongBook;
+      }
+    }
+  } catch (err) {
+    console.warn('读取本地记录失败', err);
+  }
+}
+
+function saveStorage() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state.storage));
+  } catch (err) {
+    console.warn('保存本地记录失败', err);
+  }
+}
+
+function normalizeCard(raw, deckKey, idx, seen) {
+  const source = raw && typeof raw === 'object' ? raw : {};
+  const pick = (...keys) => {
+    for (const key of keys) {
+      const value = source[key];
+      if (value !== undefined && value !== null && String(value).trim() !== '') {
+        return String(value).trim();
+      }
+    }
+    return '';
+  };
+  let rawAlt = [];
+  if (Array.isArray(source.alt)) {
+    rawAlt = source.alt.map(v => String(v == null ? '' : v).trim()).filter(Boolean);
+  } else if (typeof source.alt === 'string' && source.alt.trim()) {
+    rawAlt = [source.alt.trim()];
+  }
+  let word = '';
+  let meaning = '';
+  let pos = '';
+  let phonetic = '';
+  let example = '';
+  let exampleTranslation = '';
+  let hint = '';
+  let audio = '';
+  let reading = '';
+  if (deckKey === 'en') {
+    word = pick('word', 'Word', 'front');
+    meaning = pick('meaning', 'JianMin', 'definition', 'back');
+    pos = pick('pos', 'PoS', 'partOfSpeech');
+    phonetic = pick('phonetic', 'UK', 'ipa', 'Phonetic');
+    example = pick('example', 'LiJu', 'sentence');
+    exampleTranslation = pick('exampleTranslation', 'translation');
+    audio = pick('audio', 'Audio');
+  } else if (deckKey === 'ko') {
+    word = pick('word', 'Korean', 'korean', 'front');
+    meaning = pick('meaning', 'English', 'english', 'definition', 'back');
+    pos = pick('pos', 'PoS', 'partOfSpeech');
+    example = pick('example', 'Example Sentence', 'ExampleSentence', 'sentence');
+    hint = pick('hanja', 'Hanja', 'hint');
+    audio = pick('audio', 'Audio');
+  } else if (deckKey === 'ja') {
+    word = pick('word', 'VocabKanji', 'kanji', 'front');
+    reading = pick('reading', 'VocabFurigana', 'furigana', 'kana');
+    if (!word) word = reading;
+    meaning = pick('meaning', 'VocabDefSC', 'definition', 'back');
+    pos = pick('pos', 'VocabPoS');
+    example = pick('example', 'SentKanji1', 'sentence');
+    exampleTranslation = pick('exampleTranslation', 'SentDefSC1', 'SentDefSC', 'translation');
+    hint = reading;
+    audio = pick('audio', 'VocabAudio', 'Audio');
+  } else if (deckKey === 'ko_sentence') {
+    word = pick('word', 'Korean', 'korean', 'Sentence', 'sentence', 'front');
+    meaning = pick('meaning', 'Translation', 'translation', 'English', 'english', 'back');
+    pos = pick('pos', 'PoS') || '句子';
+    example = '';
+    exampleTranslation = '';
+    audio = pick('audio', 'Audio');
+  }
+  if (!word && rawAlt.length) word = rawAlt[0];
+  let id = pick('id', 'noteid', 'NoteID', 'Number', 'noteId') || word || (deckKey + '-' + idx);
+  if (seen.has(id)) {
+    let n = 1;
+    while (seen.has(id + '~' + n)) n++;
+    id = id + '~' + n;
+  }
+  seen.add(id);
+  const alt = [];
+  const addAlt = value => {
+    if (value && !alt.includes(value)) alt.push(value);
+  };
+  addAlt(word);
+  for (const item of rawAlt) addAlt(item);
+  if (deckKey === 'ja') addAlt(reading);
+  return { id, word, meaning, pos, phonetic, example, exampleTranslation, hint, audio, alt, deckKey };
+}
+
+function prepareData(raw) {
+  if (!raw || typeof raw !== 'object' || !raw.decks || typeof raw.decks !== 'object') {
+    throw new Error('JSON 缺少 decks 字段');
+  }
+  const decks = {};
+  let total = 0;
+  let deckCount = 0;
+  for (const key of DECK_KEYS) {
+    const deckRaw = raw.decks[key];
+    if (!deckRaw || !Array.isArray(deckRaw.cards)) continue;
+    const seen = new Set();
+    const cards = [];
+    for (let i = 0; i < deckRaw.cards.length; i++) {
+      const card = normalizeCard(deckRaw.cards[i], key, i, seen);
+      if (card.word) cards.push(card);
+    }
+    decks[key] = {
+      label: (deckRaw.label && String(deckRaw.label).trim()) || DECK_META[key].label,
+      cards
+    };
+    total += cards.length;
+    deckCount++;
+  }
+  if (deckCount === 0) throw new Error('decks 中没有可用牌组');
+  return { generated_at: raw.generated_at ? String(raw.generated_at) : '', decks, total };
+}
+
+function buildCloze(card, deckKey) {
+  const example = card.example || '';
+  const word = card.word || '';
+  const translation = card.exampleTranslation || '';
+  if (!example || !word) return { text: '', translation };
+  let index = -1;
+  if (deckKey === 'en') {
+    try {
+      const re = new RegExp(escapeRegExp(word), 'i');
+      const match = example.match(re);
+      if (match) index = match.index;
+    } catch (err) {
+      index = -1;
+    }
+  } else {
+    index = example.indexOf(word);
+  }
+  if (index >= 0) {
+    return {
+      text: example.slice(0, index) + '____' + example.slice(index + word.length),
+      translation
+    };
+  }
+  return { text: '', translation };
+}
+
+function highlightWord(example, word, deckKey) {
+  const safeExample = escapeHtml(example);
+  if (!word) return safeExample;
+  const safeWord = escapeHtml(word);
+  const flags = deckKey === 'en' ? 'gi' : 'g';
+  try {
+    const re = new RegExp(escapeRegExp(safeWord), flags);
+    return safeExample.replace(re, match => '<mark>' + match + '</mark>');
+  } catch (err) {
+    return safeExample;
+  }
+}
+
+function fullExampleHtml(card, deckKey) {
+  let html = '';
+  if (card.example) {
+    html += `<div class='full-example'><span class='label'>完整例句</span><p>${highlightWord(card.example, card.word, deckKey)}</p>`;
+    if (card.exampleTranslation && card.exampleTranslation !== card.example) {
+      html += `<p class='example-trans'>${escapeHtml(card.exampleTranslation)}</p>`;
+    }
+    html += '</div>';
+  } else if (card.exampleTranslation) {
+    html += `<div class='full-example'><span class='label'>例句释义</span><p>${escapeHtml(card.exampleTranslation)}</p></div>`;
+  }
+  return html;
+}
+
+function correctAnswerText(card, deckKey) {
+  let text = card.word || '';
+  if (deckKey === 'ja' && card.hint && card.hint !== card.word) {
+    text += '（假名：' + card.hint + '）';
+  } else if (deckKey === 'ko' && card.hint && card.hint !== card.word) {
+    text += '（汉字：' + card.hint + '）';
+  }
+  return text;
+}
+
+function recordWrong(card, deckKey) {
+  const book = getWrongBook(deckKey);
+  const existing = book[card.id];
+  const entry = existing && typeof existing === 'object' ? existing : { id: card.id, word: card.word, meaning: card.meaning, count: 0, lastAt: '' };
+  entry.word = card.word;
+  entry.meaning = card.meaning;
+  entry.count = (Number(entry.count) || 0) + 1;
+  entry.lastAt = new Date().toISOString();
+  book[card.id] = entry;
+  saveStorage();
+}
+
+function saveHistory(round) {
+  if (!round || round.historySaved) return;
+  round.historySaved = true;
+  const arr = getHistory(round.deckKey);
+  const total = round.mainTotal || 0;
+  const firstTryAccuracy = total ? Math.round(round.firstTryCorrect / total * 100) : 0;
+  const attemptAccuracy = round.answered ? Math.round(round.correctAttempts / round.answered * 100) : 0;
+  const record = {
+    at: new Date().toISOString(),
+    deck: round.deckKey,
+    total,
+    firstTryCorrect: round.firstTryCorrect,
+    firstTryAccuracy,
+    attemptAccuracy,
+    score: round.score,
+    maxStreak: round.maxStreak,
+    wrongCount: round.wrongMap.size,
+    finalWrongCount: Array.from(round.wrongMap.values()).filter(entry => entry.final).length
+  };
+  arr.unshift(record);
+  if (arr.length > 100) arr.length = 100;
+  saveStorage();
+}
+
+function formatDate(iso) {
+  if (!iso) return '';
+  const d = new Date(iso);
+  if (isNaN(d.getTime())) return '';
+  const pad = n => String(n).padStart(2, '0');
+  return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+}
+
+function showToast(message, duration) {
+  const el = $('toast');
+  if (!el) return;
+  el.textContent = message;
+  el.classList.remove('hidden');
+  if (state.toastTimer) clearTimeout(state.toastTimer);
+  state.toastTimer = setTimeout(() => {
+    el.classList.add('hidden');
+  }, duration || 2200);
+}
+
+function renderSource() {
+  const el = $('sourceLine');
+  if (!el) return;
+  if (state.loading) el.textContent = '正在加载 cards.json…';
+  else if (state.data) el.textContent = '已加载 ' + (state.source || 'cards.json') + ' · ' + state.data.total + ' 张卡片';
+  else el.textContent = '未加载数据';
+}
+
+function renderDeckTabs() {
+  const nav = $('deckTabs');
+  if (!nav) return;
+  nav.innerHTML = DECK_KEYS.map(key => {
+    const meta = DECK_META[key];
+    const deck = getDeck(key);
+    const count = deck ? deck.cards.length : null;
+    const active = key === state.deckKey ? ' active' : '';
+    const missing = deck ? '' : ' missing';
+    const countText = count === null ? '—' : String(count);
+    return `<button type='button' class='deck-tab${active}${missing}' data-deck='${key}'>${escapeHtml(meta.tab)}<span>${countText}</span></button>`;
+  }).join('');
+}
+
+function updatePhoneticButton() {
+  const btn = $('btnPhonetic');
+  if (!btn) return;
+  btn.textContent = state.showPhonetic ? '音标 开' : '音标 关';
+  btn.setAttribute('aria-pressed', state.showPhonetic ? 'true' : 'false');
+}
+
+function renderStats() {
+  const bar = $('statsBar');
+  if (!bar) return;
+  const round = state.round;
+  if (state.view !== 'quiz' || !round) {
+    bar.classList.add('hidden');
+    bar.innerHTML = '';
+    return;
+  }
+  bar.classList.remove('hidden');
+  const total = Math.max(round.total, 1);
+  const pct = Math.min(100, Math.round(round.answered / total * 100));
+  const acc = round.answered ? Math.round(round.correctAttempts / round.answered * 100) : 0;
+  bar.innerHTML = `
+    <div class='stats-grid'>
+      <div class='stat'><span>已答</span><strong>${round.answered}/${round.total}</strong></div>
+      <div class='stat'><span>连对</span><strong>${round.streak}</strong></div>
+      <div class='stat'><span>最高</span><strong>${round.maxStreak}</strong></div>
+      <div class='stat'><span>得分</span><strong>${round.score}</strong></div>
+      <div class='stat'><span>正确率</span><strong>${acc}%</strong></div>
+    </div>
+    <div class='progress' role='progressbar' aria-valuemin='0' aria-valuemax='100' aria-valuenow='${pct}'><div class='progress-fill' style='width:${pct}%'></div></div>
+  `;
+}
+
+function renderAll() {
+  renderSource();
+  renderDeckTabs();
+  renderStats();
+  renderMain();
+  updatePhoneticButton();
+}
+
+function renderMain() {
+  if (state.view === 'quiz') {
+    renderQuiz();
+    return;
+  }
+  if (state.view === 'result') {
+    renderResult();
+    return;
+  }
+  if (state.view === 'start' && state.data) {
+    renderStart();
+    return;
+  }
+  renderSetup();
+}
+
+function bindFileInputs() {
+  const inputs = document.querySelectorAll('input[type=file]');
+  inputs.forEach(input => {
+    input.addEventListener('change', event => {
+      const target = event.target;
+      const file = target.files && target.files[0];
+      target.value = '';
+      if (file) importFile(file);
+    });
+  });
+}
+
+function renderSetup() {
+  const main = $('main');
+  if (!main) return;
+  const loading = state.loading ? `<p class='muted loading-line'>正在加载 cards.json…</p>` : '';
+  const error = state.loadError ? `<p class='error-text'>${escapeHtml(state.loadError)}</p>` : '';
+  main.innerHTML = `
+    <section class='card setup-card'>
+      <div class='eyebrow'>本地数据</div>
+      <h2>加载你的 Anki 导出</h2>
+      ${loading}
+      ${error}
+      <p>请先在项目目录运行 <code>python export_anki.py</code>，生成同目录下的 <code>cards.json</code>，然后点击重新加载。</p>
+      <p class='muted'>如果直接打开本文件，浏览器可能禁止读取本地文件；可以选择导出的 JSON 文件导入。数据只在本机浏览器内使用，不会上传。</p>
+      <div class='setup-actions'>
+        <button id='btnReload' class='btn primary' type='button' ${state.loading ? 'disabled' : ''}>重新加载 cards.json</button>
+        <label class='btn ghost file-label'>选择 JSON 文件<input id='fileImport' type='file' accept='application/json,.json' hidden></label>
+      </div>
+    </section>
+  `;
+  const reload = $('btnReload');
+  if (reload) reload.addEventListener('click', loadFromFetch);
+  bindFileInputs();
+}
+
+function renderStart() {
+  const main = $('main');
+  if (!main) return;
+  if (!state.data) {
+    renderSetup();
+    return;
+  }
+  const meta = DECK_META[state.deckKey];
+  const deck = getDeck(state.deckKey);
+  if (!deck) {
+    main.innerHTML = `
+      <section class='card'>
+        <div class='eyebrow'>${escapeHtml(meta.tab)}</div>
+        <h2>${escapeHtml(meta.label)} 未导出</h2>
+        <p>cards.json 中没有 <code>decks.${state.deckKey}</code>。请运行 <code>python export_anki.py</code> 重新导出，或导入包含该牌组的 JSON。</p>
+        <div class='setup-actions'>
+          <button id='btnReload' class='btn primary' type='button' ${state.loading ? 'disabled' : ''}>重新加载 cards.json</button>
+          <label class='btn ghost file-label'>选择 JSON 文件<input id='fileImport' type='file' accept='application/json,.json' hidden></label>
+        </div>
+      </section>
+    `;
+    const reload = $('btnReload');
+    if (reload) reload.addEventListener('click', loadFromFetch);
+    bindFileInputs();
+    return;
+  }
+  const total = deck.cards.length;
+  const wrongCount = Object.keys(getWrongBook(state.deckKey)).length;
+  const historyCount = getHistory(state.deckKey).length;
+  const defaultCount = total > 0 ? clamp(Number(state.roundSizeByDeck[state.deckKey]) || 20, 1, total) : 0;
+  const disabled = total === 0 ? 'disabled' : '';
+  main.innerHTML = `
+    <section class='card start-card'>
+      <div class='eyebrow'>${escapeHtml(meta.tab)}</div>
+      <h2>${escapeHtml(deck.label || meta.label)}</h2>
+      <p class='muted'>共 ${total} 张卡片 · 错词本 ${wrongCount} 个 · 历史 ${historyCount} 次</p>
+      <div class='start-row'>
+        <label for='roundCount'>本轮题数</label>
+        <input id='roundCount' type='number' min='1' max='${total}' value='${defaultCount}' inputmode='numeric' ${disabled}>
+      </div>
+      <button id='btnStart' class='btn primary big' type='button' ${disabled}>开始本轮</button>
+      <p class='muted small'>随机抽题；答错会进入本轮末尾重练；记录只保存在本机浏览器。</p>
+    </section>
+  `;
+  const startBtn = $('btnStart');
+  if (startBtn) {
+    startBtn.addEventListener('click', () => {
+      const input = $('roundCount');
+      const count = input ? input.value : defaultCount;
+      startRoundFromDeck(state.deckKey, count);
+    });
+  }
+  const countInput = $('roundCount');
+  if (countInput) {
+    countInput.addEventListener('change', () => {
+      const n = clamp(parseInt(countInput.value, 10) || 20, 1, Math.max(total, 1));
+      state.roundSizeByDeck[state.deckKey] = n;
+      countInput.value = String(n);
+    });
+  }
+}
+
+function startRoundFromDeck(deckKey, count) {
+  const deck = getDeck(deckKey);
+  if (!deck || deck.cards.length === 0) {
+    showToast('此牌组没有卡片');
+    return;
+  }
+  const max = deck.cards.length;
+  const n = clamp(parseInt(count, 10) || 20, 1, max);
+  state.roundSizeByDeck[deckKey] = n;
+  const picked = shuffle(deck.cards).slice(0, n);
+  startRoundWithCards(picked);
+}
+
+function startRoundWithCards(cards) {
+  const unique = [];
+  const seen = new Set();
+  for (const card of cards) {
+    if (!card || !card.id) continue;
+    if (seen.has(card.id)) continue;
+    seen.add(card.id);
+    unique.push(card);
+  }
+  if (!unique.length) {
+    showToast('没有可练习的卡片');
+    return;
+  }
+  state.round = {
+    deckKey: state.deckKey,
+    mainCards: unique.slice(),
+    mainTotal: unique.length,
+    queue: unique.map(card => ({ card, isRetry: false })),
+    currentItem: null,
+    answered: 0,
+    total: unique.length,
+    retryAdded: 0,
+    correctAttempts: 0,
+    firstTryCorrect: 0,
+    mainAnswered: 0,
+    score: 0,
+    streak: 0,
+    maxStreak: 0,
+    wrongMap: new Map(),
+    feedback: null,
+    finished: false,
+    historySaved: false,
+    startedAt: Date.now()
+  };
+  state.view = 'quiz';
+  state.hintRevealed = false;
+  state.composing = false;
+  state.compositionJustEnded = false;
+  nextQuestion();
+}
+
+function nextQuestion() {
+  const round = state.round;
+  if (!round) return;
+  round.feedback = null;
+  state.hintRevealed = false;
+  state.composing = false;
+  state.compositionJustEnded = false;
+  if (!round.queue.length) {
+    finishRound();
+    return;
+  }
+  round.currentItem = round.queue.shift();
+  state.view = 'quiz';
+  renderStats();
+  renderQuiz();
+}
+
+function finishRound() {
+  const round = state.round;
+  if (!round || round.finished) return;
+  round.finished = true;
+  round.currentItem = null;
+  round.feedback = null;
+  state.view = 'result';
+  saveHistory(round);
+  renderStats();
+  renderMain();
+  const btn = $('btnAgain');
+  if (btn) btn.focus();
+}
+
+function submitAnswer() {
+  const round = state.round;
+  if (!round || !round.currentItem || round.feedback) return;
+  const input = $('answerInput');
+  const raw = input ? input.value : '';
+  if (!String(raw).trim()) {
+    if (input) input.focus();
+    return;
+  }
+  const item = round.currentItem;
+  const card = item.card;
+  const deckKey = round.deckKey;
+  const correct = checkAnswer(raw, card, deckKey);
+  round.answered++;
+  if (!item.isRetry) round.mainAnswered++;
+  if (correct) {
+    round.correctAttempts++;
+    round.streak++;
+    if (round.streak > round.maxStreak) round.maxStreak = round.streak;
+    round.score += item.isRetry ? 5 : 10;
+    if (!item.isRetry) round.firstTryCorrect++;
+    if (item.isRetry) {
+      const entry = round.wrongMap.get(card.id);
+      if (entry) {
+        entry.corrected = true;
+        entry.final = false;
+      }
+    }
+  } else {
+    round.streak = 0;
+    let entry = round.wrongMap.get(card.id);
+    if (!entry) {
+      entry = { card, wrongCount: 0, corrected: false, final: false };
+      round.wrongMap.set(card.id, entry);
+    }
+    entry.wrongCount++;
+    if (!item.isRetry) {
+      entry.final = false;
+      round.queue.push({ card, isRetry: true });
+      round.retryAdded++;
+      round.total++;
+    } else {
+      entry.final = true;
+      entry.corrected = false;
+    }
+    recordWrong(card, deckKey);
+  }
+  round.feedback = { correct, userAnswer: raw, isRetry: item.isRetry };
+  state.view = 'quiz';
+  renderStats();
+  renderQuiz();
+}
+
+function renderQuiz() {
+  const main = $('main');
+  const round = state.round;
+  if (!main) return;
+  if (!round || !round.currentItem) {
+    renderStart();
+    return;
+  }
+  state.composing = false;
+  state.compositionJustEnded = false;
+  const item = round.currentItem;
+  const card = item.card;
+  const deckKey = round.deckKey;
+  const meta = DECK_META[deckKey] || DECK_META.en;
+  const feedback = round.feedback;
+  const cloze = buildCloze(card, deckKey);
+  const cardClass = feedback ? (feedback.correct ? ' is-correct' : ' is-wrong') : '';
+  let hintHtml = '';
+  if (deckKey === 'en') {
+    if (state.showPhonetic && card.phonetic) {
+      hintHtml += `<div class='phonetic'>${escapeHtml(card.phonetic)}</div>`;
+    }
+  } else if (deckKey === 'ja' && card.hint && card.hint !== card.word) {
+    if (state.hintRevealed) {
+      hintHtml += `<div class='hint-revealed'>假名提示：${escapeHtml(card.hint)}</div>`;
+    } else {
+      hintHtml += `<button id='btnHint' class='hint-btn' type='button'>看假名提示</button>`;
+    }
+  } else if (deckKey === 'ko' && card.hint && card.hint !== card.word) {
+    if (state.hintRevealed) {
+      hintHtml += `<div class='hint-revealed'>汉字提示：${escapeHtml(card.hint)}</div>`;
+    } else {
+      hintHtml += `<button id='btnHint' class='hint-btn' type='button'>看汉字提示</button>`;
+    }
+  }
+  let exampleHtml = '';
+  if (cloze.text) {
+    exampleHtml = `<div class='example'><span class='label'>例句挖空</span><p>${escapeHtml(cloze.text)}</p></div>`;
+  } else if (cloze.translation) {
+    exampleHtml = `<div class='example'><span class='label'>例句释义</span><p>${escapeHtml(cloze.translation)}</p></div>`;
+  }
+  let bodyHtml = '';
+  if (!feedback) {
+    bodyHtml = `
+      <div class='answer-row'>
+        <input id='answerInput' class='answer-input' type='text' autocomplete='off' autocapitalize='none' autocorrect='off' spellcheck='false' enterkeyhint='done' placeholder='${escapeHtml(meta.placeholder)}' aria-label='拼写输入'>
+        <button id='btnSubmit' class='btn primary' type='button'>提交</button>
+      </div>
+      <p class='muted small'>回车提交；输入法选词期间不会误提交。</p>
+    `;
+  } else {
+    const nextLabel = round.queue.length ? '下一题' : '查看结果';
+    bodyHtml = `
+      <div class='feedback ${feedback.correct ? 'good' : 'bad'}'>
+        <div class='feedback-title'>${feedback.correct ? '✓ 正确' : '✗ 拼写错误'}</div>
+        ${feedback.correct ? '' : `<div class='your-answer'>你的答案：<span>${escapeHtml(feedback.userAnswer)}</span></div>`}
+        <div class='correct-answer'>正确答案：<strong>${escapeHtml(correctAnswerText(card, deckKey))}</strong></div>
+        ${fullExampleHtml(card, deckKey)}
+        <button id='btnNext' class='btn primary' type='button'>${nextLabel}</button>
+      </div>
+    `;
+  }
+  main.innerHTML = `
+    <section class='card question-card${cardClass}'>
+      <div class='q-meta'>
+        <span class='deck-badge'>${escapeHtml(meta.tab)}</span>
+        ${item.isRetry ? `<span class='retry-badge'>重练</span>` : ''}
+        ${card.pos ? `<span class='pos'>${escapeHtml(card.pos)}</span>` : ''}
+      </div>
+      <div class='meaning'>${escapeHtml(card.meaning || '（无释义）')}</div>
+      ${hintHtml}
+      ${exampleHtml}
+      ${bodyHtml}
+    </section>
+  `;
+  const hintBtn = $('btnHint');
+  if (hintBtn) {
+    hintBtn.addEventListener('click', () => {
+      state.hintRevealed = true;
+      renderQuiz();
+    });
+  }
+  const submitBtn = $('btnSubmit');
+  if (submitBtn) submitBtn.addEventListener('click', submitAnswer);
+  const nextBtn = $('btnNext');
+  if (nextBtn) nextBtn.addEventListener('click', nextQuestion);
+  const input = $('answerInput');
+  if (input) {
+    input.addEventListener('compositionstart', () => { state.composing = true; });
+    input.addEventListener('compositionend', () => {
+      state.composing = false;
+      state.compositionJustEnded = true;
+      setTimeout(() => { state.compositionJustEnded = false; }, 60);
+    });
+    input.focus();
+  } else if (nextBtn) {
+    nextBtn.focus();
+  }
+}
+
+function renderResult() {
+  const main = $('main');
+  const round = state.round;
+  if (!main) return;
+  if (!round) {
+    renderStart();
+    return;
+  }
+  const meta = DECK_META[round.deckKey] || DECK_META.en;
+  const total = round.mainTotal || 0;
+  const firstTryAccuracy = total ? Math.round(round.firstTryCorrect / total * 100) : 0;
+  const attemptAccuracy = round.answered ? Math.round(round.correctAttempts / round.answered * 100) : 0;
+  const wrongEntries = Array.from(round.wrongMap.values());
+  const finalWrongCount = wrongEntries.filter(entry => entry.final).length;
+  let wrongHtml = '';
+  if (!wrongEntries.length) {
+    wrongHtml = `<p class='muted'>本轮没有错词，全部一次答对。</p>`;
+  } else {
+    wrongHtml = `<ul class='wrong-list'>` + wrongEntries.map(entry => {
+      const card = entry.card;
+      const status = entry.final ? `<span class='badge bad'>需重练</span>` : `<span class='badge ok'>已订正</span>`;
+      return `<li class='wrong-item'><div class='wrong-main'><strong>${escapeHtml(card.word)}</strong><span class='muted'>${escapeHtml(card.meaning)}</span></div>${status}</li>`;
+    }).join('') + `</ul>`;
+  }
+  main.innerHTML = `
+    <section class='card result-card'>
+      <div class='eyebrow'>${escapeHtml(meta.tab)}</div>
+      <h2>本轮结束</h2>
+      <div class='result-hero'>
+        <div class='big-num'>${firstTryAccuracy}%</div>
+        <div class='muted'>首答正确率</div>
+      </div>
+      <div class='result-grid'>
+        <div><span>题数</span><strong>${total}</strong></div>
+        <div><span>答题正确率</span><strong>${attemptAccuracy}%</strong></div>
+        <div><span>得分</span><strong>${round.score}</strong></div>
+        <div><span>最高连对</span><strong>${round.maxStreak}</strong></div>
+        <div><span>错词</span><strong>${wrongEntries.length}</strong></div>
+        <div><span>需重练</span><strong>${finalWrongCount}</strong></div>
+      </div>
+      <h3>本轮错词</h3>
+      ${wrongHtml}
+      <div class='result-actions'>
+        <button id='btnAgain' class='btn primary' type='button'>再来一轮</button>
+        <button id='btnWrongOnly' class='btn ghost' type='button' ${wrongEntries.length ? '' : 'disabled'}>只练错词</button>
+        <button id='btnBack' class='btn ghost' type='button'>返回首页</button>
+      </div>
+    </section>
+  `;
+  const again = $('btnAgain');
+  if (again) again.addEventListener('click', () => startRoundFromDeck(state.deckKey, round.mainTotal));
+  const wrongOnly = $('btnWrongOnly');
+  if (wrongOnly) {
+    wrongOnly.addEventListener('click', () => {
+      if (!wrongEntries.length) return;
+      startRoundWithCards(shuffle(wrongEntries.map(entry => entry.card)));
+    });
+  }
+  const back = $('btnBack');
+  if (back) {
+    back.addEventListener('click', () => {
+      state.round = null;
+      state.view = 'start';
+      renderAll();
+    });
+  }
+}
+
+function switchDeck(key) {
+  if (!DECK_META[key]) return;
+  state.deckKey = key;
+  state.round = null;
+  state.hintRevealed = false;
+  state.view = state.data ? 'start' : 'setup';
+  renderAll();
+}
+
+function loadFromFetch() {
+  state.loading = true;
+  state.loadError = '';
+  if (!state.data) state.view = 'setup';
+  renderAll();
+  fetch('cards.json', { cache: 'no-store' })
+    .then(response => {
+      if (!response.ok) throw new Error('HTTP ' + response.status);
+      return response.json();
+    })
+    .then(raw => {
+      const prepared = prepareData(raw);
+      state.data = prepared;
+      state.source = 'cards.json';
+      state.loading = false;
+      state.loadError = '';
+      state.round = null;
+      state.view = 'start';
+      renderAll();
+      showToast('cards.json 加载成功');
+    })
+    .catch(err => {
+      state.loading = false;
+      state.loadError = '无法加载 cards.json：' + (err && err.message ? err.message : '未知错误') + '。请运行 python export_anki.py 导出，或选择 JSON 文件导入。';
+      if (!state.data) state.view = 'setup';
+      renderAll();
+      showToast('cards.json 加载失败');
+    });
+}
+
+function importFile(file) {
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const raw = JSON.parse(String(reader.result));
+      const prepared = prepareData(raw);
+      state.data = prepared;
+      state.source = file.name || '导入的 JSON';
+      state.loading = false;
+      state.loadError = '';
+      state.round = null;
+      state.view = 'start';
+      renderAll();
+      showToast('已导入 ' + state.source);
+    } catch (err) {
+      const message = '导入失败：' + (err && err.message ? err.message : 'JSON 格式错误');
+      showToast(message);
+      if (!state.data) {
+        state.loadError = message;
+        state.view = 'setup';
+        renderAll();
+      }
+    }
+  };
+  reader.onerror = () => {
+    const message = '读取文件失败';
+    showToast(message);
+    if (!state.data) {
+      state.loadError = message;
+      state.view = 'setup';
+      renderAll();
+    }
+  };
+  reader.readAsText(file, 'utf-8');
+}
+
+function openModal(title, html) {
+  const modal = $('modal');
+  const titleEl = $('modalTitle');
+  const body = $('modalBody');
+  if (!modal || !titleEl || !body) return;
+  titleEl.textContent = title;
+  body.innerHTML = html;
+  modal.classList.remove('hidden');
+  state.modalOpen = true;
+  const close = $('modalClose');
+  if (close) close.focus();
+}
+
+function closeModal() {
+  const modal = $('modal');
+  if (!modal) return;
+  modal.classList.add('hidden');
+  state.modalOpen = false;
+  const body = $('modalBody');
+  if (body) body.innerHTML = '';
+}
+
+function openWrongBookModal() {
+  const deckKey = state.deckKey;
+  const meta = DECK_META[deckKey] || DECK_META.en;
+  const book = getWrongBook(deckKey);
+  const entries = Object.keys(book).map(key => book[key]).filter(entry => entry && typeof entry === 'object');
+  entries.sort((a, b) => (Number(b.count) || 0) - (Number(a.count) || 0));
+  let html = '';
+  if (!entries.length) {
+    html = `<p class='muted'>当前牌组（${escapeHtml(meta.label)}）还没有错词。</p>`;
+  } else {
+    html = `<p class='muted'>当前牌组：${escapeHtml(meta.label)}，共 ${entries.length} 个错词。</p><ul class='wrong-list'>` + entries.map(entry => {
+      const count = Number(entry.count) || 0;
+      const date = formatDate(entry.lastAt);
+      return `<li class='wrong-item'><div class='wrong-main'><strong>${escapeHtml(entry.word || '')}</strong><span class='muted'>${escapeHtml(entry.meaning || '')}</span></div><span class='badge bad'>错 ${count} 次</span>${date ? `<span class='date'>${escapeHtml(date)}</span>` : ''}</li>`;
+    }).join('') + `</ul>`;
+  }
+  html += `<div class='modal-actions'><button id='btnClearWrong' class='btn danger' type='button' ${entries.length ? '' : 'disabled'}>清空当前牌组错词本</button></div>`;
+  openModal('错词本', html);
+  const clearBtn = $('btnClearWrong');
+  if (clearBtn) {
+    clearBtn.addEventListener('click', () => {
+      if (!window.confirm('确定清空当前牌组的错词本吗？')) return;
+      state.storage.wrongBook[deckKey] = {};
+      saveStorage();
+      openWrongBookModal();
+      if (state.view === 'start') renderMain();
+      showToast('错词本已清空');
+    });
+  }
+}
+
+function openHistoryModal() {
+  const deckKey = state.deckKey;
+  const meta = DECK_META[deckKey] || DECK_META.en;
+  const history = getHistory(deckKey);
+  let html = '';
+  if (!history.length) {
+    html = `<p class='muted'>当前牌组（${escapeHtml(meta.label)}）还没有历史成绩。</p>`;
+  } else {
+    html = `<p class='muted'>当前牌组：${escapeHtml(meta.label)}，最近 ${Math.min(history.length, 30)} 次。</p><ul class='history-list'>` + history.slice(0, 30).map(record => {
+      return `<li class='history-item'><div><strong>${Number(record.firstTryAccuracy) || 0}%</strong><span class='muted'>首答正确率 · ${Number(record.total) || 0} 题</span></div><div class='history-meta'><span>得分 ${Number(record.score) || 0}</span><span>最高连对 ${Number(record.maxStreak) || 0}</span><span>${escapeHtml(formatDate(record.at))}</span></div></li>`;
+    }).join('') + `</ul>`;
+  }
+  html += `<div class='modal-actions'><button id='btnClearHistory' class='btn danger' type='button' ${history.length ? '' : 'disabled'}>清空当前牌组历史</button></div>`;
+  openModal('历史成绩', html);
+  const clearBtn = $('btnClearHistory');
+  if (clearBtn) {
+    clearBtn.addEventListener('click', () => {
+      if (!window.confirm('确定清空当前牌组的历史成绩吗？')) return;
+      state.storage.history[deckKey] = [];
+      saveStorage();
+      openHistoryModal();
+      if (state.view === 'start') renderMain();
+      showToast('历史成绩已清空');
+    });
+  }
+}
+
+function onGlobalKeyDown(event) {
+  if (event.key === 'Escape') {
+    if (state.modalOpen) {
+      event.preventDefault();
+      closeModal();
+    }
+    return;
+  }
+  if (state.modalOpen) return;
+  if (event.key !== 'Enter') return;
+  if (event.isComposing || state.composing || state.compositionJustEnded || event.keyCode === 229) return;
+  if (state.view === 'quiz' && state.round) {
+    if (state.round.feedback) {
+      event.preventDefault();
+      nextQuestion();
+    } else if (document.activeElement && document.activeElement.id === 'answerInput') {
+      event.preventDefault();
+      submitAnswer();
+    }
+  } else if (state.view === 'start') {
+    if (document.activeElement && document.activeElement.id === 'roundCount') {
+      event.preventDefault();
+      const startBtn = $('btnStart');
+      if (startBtn) startBtn.click();
+    }
+  }
+}
+
+function bindStaticEvents() {
+  const phoneticBtn = $('btnPhonetic');
+  if (phoneticBtn) {
+    phoneticBtn.addEventListener('click', () => {
+      state.showPhonetic = !state.showPhonetic;
+      updatePhoneticButton();
+      if (state.view === 'quiz') renderQuiz();
+    });
+  }
+  const wrongBtn = $('btnWrongBook');
+  if (wrongBtn) wrongBtn.addEventListener('click', openWrongBookModal);
+  const historyBtn = $('btnHistory');
+  if (historyBtn) historyBtn.addEventListener('click', openHistoryModal);
+  const close = $('modalClose');
+  if (close) close.addEventListener('click', closeModal);
+  const modal = $('modal');
+  if (modal) {
+    modal.addEventListener('click', event => {
+      if (event.target === modal) closeModal();
+    });
+  }
+  const deckTabs = $('deckTabs');
+  if (deckTabs) {
+    deckTabs.addEventListener('click', event => {
+      const button = event.target.closest('button[data-deck]');
+      if (button) switchDeck(button.getAttribute('data-deck'));
+    });
+  }
+  document.addEventListener('keydown', onGlobalKeyDown);
+}
+
+function init() {
+  loadStorage();
+  state.view = 'setup';
+  bindStaticEvents();
+  renderAll();
+  loadFromFetch();
+}
+
+document.addEventListener('DOMContentLoaded', init);
+})();
+</script>
+</body>
+</html>
